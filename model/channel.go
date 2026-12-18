@@ -2,7 +2,7 @@ package model
 
 import (
 	"errors"
-	"message-pusher/common"
+	"msgpusher/common"
 )
 
 const (
@@ -10,6 +10,7 @@ const (
 	TypeWeChatTestAccount = "test"
 	TypeWeChatCorpAccount = "corp_app"
 	TypeCorp              = "corp"
+	TypeCorpText          = "corp_text"
 	TypeLark              = "lark"
 	TypeDing              = "ding"
 	TypeTelegram          = "telegram"
@@ -28,7 +29,7 @@ type Channel struct {
 	Id          int     `json:"id"`
 	Type        string  `json:"type" gorm:"type:varchar(32)"`
 	UserId      int     `json:"user_id" gorm:"uniqueIndex:name_user_id;index"`
-	Name        string  `json:"name" gorm:"type:varchar(32);uniqueIndex:name_user_id"`
+	Name        string  `json:"name" gorm:"type:varchar(191);uniqueIndex:name_user_id"`
 	Description string  `json:"description"`
 	Status      int     `json:"status" gorm:"default:1"` // enabled, disabled
 	Secret      string  `json:"secret" gorm:"index"`
@@ -79,18 +80,8 @@ func GetTokenStoreChannelsByUserId(userId int) (channels []*Channel, err error) 
 	return channels, err
 }
 
-func GetChannelsByUserId(userId int, startIdx int, num int) (channels []*Channel, err error) {
-	err = DB.Omit("secret").Where("user_id = ?", userId).Order("id desc").Limit(num).Offset(startIdx).Find(&channels).Error
-	return channels, err
-}
-
 func GetBriefChannelsByUserId(userId int) (channels []*BriefChannel, err error) {
 	err = DB.Model(&Channel{}).Select("id", "name", "description").Where("user_id = ? and status = ?", userId, common.ChannelStatusEnabled).Find(&channels).Error
-	return channels, err
-}
-
-func SearchChannels(userId int, keyword string) (channels []*Channel, err error) {
-	err = DB.Omit("secret").Where("user_id = ?", userId).Where("id = ? or name LIKE ?", keyword, keyword+"%").Find(&channels).Error
 	return channels, err
 }
 

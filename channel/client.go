@@ -4,8 +4,8 @@ import (
 	"errors"
 	"fmt"
 	"github.com/gorilla/websocket"
-	"message-pusher/common"
-	"message-pusher/model"
+	"msgpusher/common"
+	"msgpusher/model"
 	"sync"
 	"time"
 )

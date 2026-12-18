@@ -2,7 +2,7 @@ package channel
 
 import (
 	"errors"
-	"message-pusher/model"
+	"msgpusher/model"
 )
 
 func SendMessage(message *model.Message, user *model.User, channel_ *model.Channel) error {
@@ -13,7 +13,7 @@ func SendMessage(message *model.Message, user *model.User, channel_ *model.Chann
 		return SendWeChatTestMessage(message, user, channel_)
 	case model.TypeWeChatCorpAccount:
 		return SendWeChatCorpMessage(message, user, channel_)
-	case model.TypeCorp:
+	case model.TypeCorp, model.TypeCorpText:
 		return SendCorpMessage(message, user, channel_)
 	case model.TypeLark:
 		return SendLarkMessage(message, user, channel_)

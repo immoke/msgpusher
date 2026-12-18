@@ -3,8 +3,8 @@ package controller
 import (
 	"encoding/json"
 	"github.com/gin-gonic/gin"
-	"message-pusher/common"
-	"message-pusher/model"
+	"msgpusher/common"
+	"msgpusher/model"
 	"net/http"
 	"strings"
 )

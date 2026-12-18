@@ -1,9 +1,9 @@
 package controller
 
 import (
-	"message-pusher/channel"
-	"message-pusher/common"
-	"message-pusher/model"
+	"msgpusher/channel"
+	"msgpusher/common"
+	"msgpusher/model"
 	"net/http"
 	"strconv"
 
@@ -15,49 +15,14 @@ func GetAllChannels(c *gin.Context) {
 		GetBriefChannels(c)
 		return
 	}
-	userId := c.GetInt("id")
-	p, _ := strconv.Atoi(c.Query("p"))
-	if p < 0 {
-		p = 0
-	}
-	channels, err := model.GetChannelsByUserId(userId, p*common.ItemsPerPage, common.ItemsPerPage)
-	if err != nil {
-		c.JSON(http.StatusOK, gin.H{
-			"success": false,
-			"message": err.Error(),
-		})
-		return
-	}
-	c.JSON(http.StatusOK, gin.H{
-		"success": true,
-		"message": "",
-		"data":    channels,
-	})
-	return
+	opts := listOptions(c)
+	items, total, err := model.ListChannels(c.GetInt("id"), opts)
+	listResponse(c, items, total, err)
 }
 
 func GetBriefChannels(c *gin.Context) {
 	userId := c.GetInt("id")
 	channels, err := model.GetBriefChannelsByUserId(userId)
-	if err != nil {
-		c.JSON(http.StatusOK, gin.H{
-			"success": false,
-			"message": err.Error(),
-		})
-		return
-	}
-	c.JSON(http.StatusOK, gin.H{
-		"success": true,
-		"message": "",
-		"data":    channels,
-	})
-	return
-}
-
-func SearchChannels(c *gin.Context) {
-	userId := c.GetInt("id")
-	keyword := c.Query("keyword")
-	channels, err := model.SearchChannels(userId, keyword)
 	if err != nil {
 		c.JSON(http.StatusOK, gin.H{
 			"success": false,
@@ -109,10 +74,10 @@ func AddChannel(c *gin.Context) {
 		})
 		return
 	}
-	if len(channel_.Name) == 0 || len(channel_.Name) > 20 {
+	if channel_.Name == "" {
 		c.JSON(http.StatusOK, gin.H{
 			"success": false,
-			"message": "通道名称长度必须在1-20之间",
+			"message": "通道名称不能为空",
 		})
 		return
 	}

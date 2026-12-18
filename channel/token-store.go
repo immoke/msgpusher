@@ -1,8 +1,8 @@
 package channel
 
 import (
-	"message-pusher/common"
-	"message-pusher/model"
+	"msgpusher/common"
+	"msgpusher/model"
 	"sync"
 	"time"
 )

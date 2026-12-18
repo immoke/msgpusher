@@ -7,6 +7,12 @@ export const CHANNEL_OPTIONS = [
     value: 'corp_app',
     color: '#5fc9ec',
   },
+  {
+    key: 'corp_text',
+    text: '企业微信机器人(纯文本)',
+    value: 'corp_text',
+    color: '#007d69',
+  },
   { key: 'corp', text: '企业微信群机器人', value: 'corp', color: '#019d82' },
   { key: 'lark', text: '飞书群机器人', value: 'lark', color: '#00d6b9' },
   {

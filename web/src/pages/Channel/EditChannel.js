@@ -340,10 +340,12 @@ const EditChannel = () => {
             </Form.Group>
           </>
         );
+      case 'corp_text':
       case 'corp':
         return (
           <>
             <Message>
+              {type === 'corp_text' && '仅发送纯文本，保留正文中的原始符号和换行。'}
               通过企业微信群机器人进行推送，配置流程：选择一个群聊 -> 设置 ->
               群机器人 -> 添加 -> 新建 -> 输入名字，点击添加 -> 点击复制 Webhook
               地址
@@ -755,10 +757,10 @@ const EditChannel = () => {
             />
           </Form.Field>
           <Form.Field>
-            <Form.Input
+            <Form.TextArea
               label='备注'
               name='description'
-              type={'text'}
+              rows={3}
               placeholder={'请输入备注信息'}
               onChange={handleInputChange}
               value={description}

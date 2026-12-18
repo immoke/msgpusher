@@ -8,6 +8,6 @@ export const API = axios.create({
 API.interceptors.response.use(
   (response) => response,
   (error) => {
-    showError(error);
+    if (!axios.isCancel(error)) showError(error);
   }
 );

@@ -11,6 +11,7 @@ const EditWebhook = () => {
   const [loading, setLoading] = useState(isEditing);
   const originInputs = {
     name: '',
+    description: '',
     extract_rule: `{
   "title": "attr1",
   "description": "attr2.sub_attr",
@@ -119,6 +120,14 @@ const EditWebhook = () => {
               autoComplete='new-password'
             />
           </Form.Field>
+          <Form.TextArea
+            label='备注'
+            name='description'
+            rows={3}
+            placeholder='请输入备注信息'
+            value={inputs.description}
+            onChange={handleInputChange}
+          />
           <Form.Field>
             <Form.Select
               label='通道'

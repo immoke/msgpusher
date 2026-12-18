@@ -4,7 +4,7 @@ import (
 	"gorm.io/driver/mysql"
 	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
-	"message-pusher/common"
+	"msgpusher/common"
 	"os"
 )
 
@@ -64,12 +64,7 @@ func InitDB() (err error) {
 		if err != nil {
 			return err
 		}
-		err = db.AutoMigrate(&Channel{})
-		if err != nil {
-			return err
-		}
-		err = db.AutoMigrate(&Webhook{})
-		if err != nil {
+		if err := migrateDeliveryTables(db); err != nil {
 			return err
 		}
 		err = createRootAccountIfNeed()
@@ -78,6 +73,43 @@ func InitDB() (err error) {
 		common.FatalLog(err)
 	}
 	return err
+}
+
+func migrateDeliveryTables(db *gorm.DB) error {
+	m := db.Migrator()
+	if db.Dialector.Name() == "sqlite" {
+		// SQLite ignores VARCHAR widths. Preserve existing tables and their indexes
+		// instead of rebuilding them just to widen name and channel fields.
+		for _, table := range []struct {
+			model     interface{}
+			additions []string
+		}{
+			{&Channel{}, []string{"Token"}},
+			{&Webhook{}, []string{"Description", "LastSentTime"}},
+		} {
+			if !m.HasTable(table.model) {
+				if err := db.AutoMigrate(table.model); err != nil {
+					return err
+				}
+				continue
+			}
+			for _, field := range table.additions {
+				if !m.HasColumn(table.model, field) {
+					if err := m.AddColumn(table.model, field); err != nil {
+						return err
+					}
+				}
+			}
+		}
+		return nil
+	}
+	// MySQL cannot keep the old full-column varchar index on a LONGTEXT name.
+	if m.HasIndex(&Webhook{}, "idx_webhooks_name") {
+		if err := m.DropIndex(&Webhook{}, "idx_webhooks_name"); err != nil {
+			return err
+		}
+	}
+	return db.AutoMigrate(&Channel{}, &Webhook{})
 }
 
 func CloseDB() error {

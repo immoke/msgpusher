@@ -4,7 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"errors"
-	"message-pusher/model"
+	"msgpusher/model"
 	"net/http"
 	"strings"
 )

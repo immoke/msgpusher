@@ -5,55 +5,21 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/tidwall/gjson"
 	"io"
-	"message-pusher/common"
-	"message-pusher/model"
+	"msgpusher/common"
+	"msgpusher/model"
 	"net/http"
+	"net/url"
 	"strconv"
 	"strings"
 )
 
 func GetAllWebhooks(c *gin.Context) {
-	userId := c.GetInt("id")
-	p, _ := strconv.Atoi(c.Query("p"))
-	if p < 0 {
-		p = 0
+	opts := listOptions(c)
+	if parsed, err := url.Parse(opts.Keyword); err == nil && strings.HasPrefix(parsed.Path, "/webhook/") {
+		opts.Keyword = strings.TrimPrefix(parsed.Path, "/webhook/")
 	}
-	webhooks, err := model.GetWebhooksByUserId(userId, p*common.ItemsPerPage, common.ItemsPerPage)
-	if err != nil {
-		c.JSON(http.StatusOK, gin.H{
-			"success": false,
-			"message": err.Error(),
-		})
-		return
-	}
-	c.JSON(http.StatusOK, gin.H{
-		"success": true,
-		"message": "",
-		"data":    webhooks,
-	})
-	return
-}
-
-func SearchWebhooks(c *gin.Context) {
-	userId := c.GetInt("id")
-	keyword := c.Query("keyword")
-	if strings.HasPrefix(keyword, common.ServerAddress+"/webhook/") {
-		keyword = strings.TrimPrefix(keyword, common.ServerAddress+"/webhook/")
-	}
-	webhooks, err := model.SearchWebhooks(userId, keyword)
-	if err != nil {
-		c.JSON(http.StatusOK, gin.H{
-			"success": false,
-			"message": err.Error(),
-		})
-		return
-	}
-	c.JSON(http.StatusOK, gin.H{
-		"success": true,
-		"message": "",
-		"data":    webhooks,
-	})
-	return
+	items, total, err := model.ListWebhooks(c.GetInt("id"), opts)
+	listResponse(c, items, total, err)
 }
 
 func GetWebhook(c *gin.Context) {
@@ -92,16 +58,17 @@ func AddWebhook(c *gin.Context) {
 		})
 		return
 	}
-	if len(webhook_.Name) == 0 || len(webhook_.Name) > 20 {
+	if webhook_.Name == "" {
 		c.JSON(http.StatusOK, gin.H{
 			"success": false,
-			"message": "通道名称长度必须在1-20之间",
+			"message": "接口名称不能为空",
 		})
 		return
 	}
 	cleanWebhook := model.Webhook{
 		UserId:        c.GetInt("id"),
 		Name:          webhook_.Name,
+		Description:   webhook_.Description,
 		Status:        common.WebhookStatusEnabled,
 		Link:          common.GetUUID(),
 		CreatedTime:   common.GetTimestamp(),
@@ -168,6 +135,7 @@ func UpdateWebhook(c *gin.Context) {
 	} else {
 		// If you add more fields, please also update webhook_.Update()
 		cleanWebhook.Name = webhook_.Name
+		cleanWebhook.Description = webhook_.Description
 		cleanWebhook.ExtractRule = webhook_.ExtractRule
 		cleanWebhook.ConstructRule = webhook_.ConstructRule
 		cleanWebhook.Channel = webhook_.Channel
@@ -259,5 +227,5 @@ func TriggerWebhook(c *gin.Context) {
 		URL:         constructRule.URL,
 		To:          constructRule.To,
 	}
-	processMessage(c, message, user, false)
+	processMessage(c, message, user, webhook)
 }

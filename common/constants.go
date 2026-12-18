@@ -7,8 +7,8 @@ import (
 )
 
 var StartTime = time.Now().Unix() // unit: second
-var Version = "v0.0.0"
-var SystemName = "消息推送服务"
+var Version = "v0.4.12_imokefix2"
+var SystemName = "msgpusher"
 var ServerAddress = "http://localhost:3000"
 var Footer = ""
 var HomePageLink = ""

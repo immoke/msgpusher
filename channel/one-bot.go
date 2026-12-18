@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"message-pusher/model"
+	"msgpusher/model"
 	"net/http"
 	"strconv"
 	"strings"

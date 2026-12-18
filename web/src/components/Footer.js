@@ -16,10 +16,10 @@ const Footer = () => {
         {Footer === '' ? (
           <div className='custom-footer'>
             <a
-              href='https://github.com/songquanpeng/message-pusher'
+              href='https://github.com/immoke/msgpusher'
               target='_blank'
             >
-              消息推送服务 {process.env.REACT_APP_VERSION}{' '}
+              msgpusher {process.env.REACT_APP_VERSION}{' '}
             </a>
             由{' '}
             <a href='https://github.com/songquanpeng' target='_blank'>

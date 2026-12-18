@@ -7,10 +7,10 @@ import (
 	"github.com/gin-contrib/sessions/redis"
 	"github.com/gin-gonic/gin"
 	"log"
-	"message-pusher/channel"
-	"message-pusher/common"
-	"message-pusher/model"
-	"message-pusher/router"
+	"msgpusher/channel"
+	"msgpusher/common"
+	"msgpusher/model"
+	"msgpusher/router"
 	"os"
 	"strconv"
 )
@@ -22,8 +22,9 @@ var buildFS embed.FS
 var indexPage []byte
 
 func main() {
+	common.Init()
 	common.SetupGinLog()
-	common.SysLog("Message Pusher " + common.Version + " started")
+	common.SysLog("msgpusher " + common.Version + " started")
 	if os.Getenv("GIN_MODE") != "debug" {
 		gin.SetMode(gin.ReleaseMode)
 	}

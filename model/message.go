@@ -2,7 +2,7 @@ package model
 
 import (
 	"errors"
-	"message-pusher/common"
+	"msgpusher/common"
 	"time"
 )
 
@@ -66,20 +66,6 @@ func GetMessageStatusByLink(link string) (int, error) {
 	message := Message{}
 	err := DB.Where("link = ?", link).Select("status").First(&message).Error
 	return message.Status, err
-}
-
-func GetMessagesByUserId(userId int, startIdx int, num int) (messages []*Message, err error) {
-	err = DB.Select([]string{"id", "title", "channel", "timestamp", "status"}).
-		Where("user_id = ?", userId).Order("id desc").Limit(num).Offset(startIdx).Find(&messages).Error
-	return messages, err
-}
-
-func SearchMessages(keyword string) (messages []*Message, err error) {
-	err = DB.Select([]string{"id", "title", "channel", "timestamp", "status"}).
-		Where("id = ? or title LIKE ? or description LIKE ? or content LIKE ?", keyword, keyword+"%", keyword+"%", keyword+"%").
-		Order("id desc").
-		Find(&messages).Error
-	return messages, err
 }
 
 func DeleteMessageById(id int, userId int) (err error) {

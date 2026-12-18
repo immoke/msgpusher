@@ -3,8 +3,8 @@ package controller
 import (
 	"github.com/gin-gonic/gin"
 	"github.com/gorilla/websocket"
-	"message-pusher/channel"
-	"message-pusher/model"
+	"msgpusher/channel"
+	"msgpusher/model"
 	"net/http"
 )
 

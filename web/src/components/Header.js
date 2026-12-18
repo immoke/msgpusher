@@ -119,7 +119,7 @@ const Header = () => {
                 style={{ marginRight: '0.75em' }}
               />
               <div style={{ fontSize: '20px' }}>
-                <b>消息推送服务</b>
+                <b>msgpusher</b>
               </div>
             </Menu.Item>
             <Menu.Menu position='right'>
@@ -173,7 +173,7 @@ const Header = () => {
           <Menu.Item as={Link} to='/' className={'hide-on-mobile'}>
             <img src='/logo.png' alt='logo' style={{ marginRight: '0.75em' }} />
             <div style={{ fontSize: '20px' }}>
-              <b>消息推送服务</b>
+              <b>msgpusher</b>
             </div>
           </Menu.Item>
           {renderButtons(false)}

@@ -114,7 +114,8 @@ const EditMessage = () => {
             />
           </Form.Group>
           <Form.Group widths='equal'>
-            <Form.Input
+            <Form.TextArea
+              rows={3}
               label='描述'
               placeholder='请输入消息描述'
               value={inputs.description}

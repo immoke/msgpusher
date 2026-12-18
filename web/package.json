@@ -1,6 +1,6 @@
 {
-  "name": "react-template",
-  "version": "0.1.0",
+  "name": "msgpusher",
+  "version": "0.4.12-imokefix2",
   "private": true,
   "dependencies": {
     "axios": "^0.27.2",
@@ -40,7 +40,8 @@
     ]
   },
   "devDependencies": {
-    "prettier": "^2.7.1"
+    "prettier": "^2.7.1",
+    "typescript": "4.9.5"
   },
   "prettier": {
     "singleQuote": true,

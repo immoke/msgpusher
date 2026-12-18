@@ -1,46 +1,22 @@
-<p align="center">
-  <a href="https://github.com/songquanpeng/message-pusher"><img src="https://raw.githubusercontent.com/songquanpeng/message-pusher/master/web/public/logo.png" width="150" height="150" alt="message-pusher logo"></a>
-</p>
+<p align="center"><img src="./web/public/logo.png" width="120" height="120" alt="msgpusher"></p>
 
-<div align="center">
+# msgpusher
 
-# 消息推送服务
+自托管的消息推送服务。基于 [JustSong 的 message-pusher](https://github.com/songquanpeng/message-pusher) 开发，沿用 MIT 许可证。
 
-_✨ 搭建专属于你的消息推送服务，支持多种消息推送方式，支持 Markdown，仅单可执行文件，开箱即用✨_
+[版本下载](https://github.com/immoke/msgpusher/releases) · [Docker Hub](https://hub.docker.com/r/imoke/msgpusher) · [部署](#部署) · [用法](#用法) · [本次更新](docs/release.md)
 
-</div>
+## 列表与搜索
 
-<p align="center">
-  <a href="https://raw.githubusercontent.com/songquanpeng/message-pusher/main/LICENSE">
-    <img src="https://img.shields.io/github/license/songquanpeng/message-pusher?color=brightgreen" alt="license">
-  </a>
-  <a href="https://github.com/songquanpeng/message-pusher/releases/latest">
-    <img src="https://img.shields.io/github/v/release/songquanpeng/message-pusher?color=brightgreen&include_prereleases" alt="release">
-  </a>
-  <a href="https://hub.docker.com/repository/docker/justsong/message-pusher">
-    <img src="https://img.shields.io/docker/pulls/justsong/message-pusher?color=brightgreen" alt="docker pull">
-  </a>
-  <a href="https://github.com/songquanpeng/message-pusher/releases/latest">
-    <img src="https://img.shields.io/github/downloads/songquanpeng/message-pusher/total?color=brightgreen&include_prereleases" alt="release">
-  </a>
-  <a href="https://goreportcard.com/report/github.com/songquanpeng/message-pusher">
-    <img src="https://goreportcard.com/badge/github.com/songquanpeng/message-pusher" alt="GoReportCard">
-  </a>
-</p>
+消息、通道、Webhook 均支持匹配任意位置的文本。输入关键字后自动搜索，清空恢复完整列表。搜索结果可以翻页和排序。每页默认 10 条，可选 10、20、30、50、100、300、500 条。三个页面分别通过 Cookie 保存选择，有效期一年。
 
-<p align="center">
-  <a href="https://github.com/songquanpeng/message-pusher/releases">程序下载</a>
-  ·
-  <a href="#部署">部署教程</a>
-  ·
-  <a href="#用法">使用教程</a>
-  ·
-  <a href="https://github.com/songquanpeng/message-pusher/issues">意见反馈</a>
-  ·
-  <a href="https://push.justsong.cn">在线演示</a>
-</p>
+| 页面 | 搜索范围 |
+| --- | --- |
+| 消息 | ID、标题、描述、正文、通道 |
+| 通道 | ID、名称、备注、类型代码 |
+| Webhook | ID、名称、备注、链接或链接片段、通道 |
 
-> **Warning**：原域名（msgpusher.com）将于 2026-11-24 下线，请尽快迁移至 https://push.justsong.cn
+在 Webhook 页点击「上次发送时间」，按从早到晚排序可查看长期未用的接口。仅推送成功时更新，失败或禁用不会刷新时间。升级前的发送记录无法回溯，显示「暂无记录」。
 
 > **Warning**：从 `v0.3` 版本升级到 `v0.4` 版本需要手动迁移数据库，具体方法见[迁移数据库](#迁移数据库)。
 
@@ -50,7 +26,7 @@ _✨ 搭建专属于你的消息推送服务，支持多种消息推送方式，
    + 微信测试号，
    + QQ，
    + 企业微信应用号，
-   + 企业微信群机器人
+   + 企业微信群机器人（Markdown）和企业微信机器人(纯文本)，共用 Webhook 配置。纯文本类型依次取正文、描述或标题，原样发送。
    + 飞书自建应用
    + 飞书群机器人，
    + 钉钉群机器人，
@@ -81,15 +57,17 @@ _✨ 搭建专属于你的消息推送服务，支持多种消息推送方式，
 
 ## 部署
 ### 通过 Docker 部署
-部署：`docker run -d --restart always --name message-pusher -p 3000:3000 -e TZ=Asia/Shanghai -v /home/ubuntu/data/message-pusher:/data justsong/message-pusher`
+默认镜像为 imoke/msgpusher:latest，也可指定版本标签。以下命令适用于全新部署。
 
-如果无法拉去，请将 `justsong/message-pusher` 替换为 `ghcr.io/songquanpeng/message-pusher`。
+~~~sh
+docker run -d --restart always --name msgpusher -p 3000:3000 -e TZ=Asia/Shanghai -v /home/ubuntu/data/msgpusher:/data imoke/msgpusher:v0.4.12_imokefix2
+~~~
 
-更新：`docker run --rm -v /var/run/docker.sock:/var/run/docker.sock containrrr/watchtower -cR`
+**旧版升级** 请先备份数据库，保留现有宿主机目录到 /data 的映射，继续使用原来的 SQLITE_PATH 或 SQL_DSN 配置。默认 SQLite 文件名仍为 message-pusher.db。启动时自动增加 Webhook 备注和上次成功发送时间字段。
 
 开放的端口号为 3000，之后用 Nginx 配置域名，反代以及 SSL 证书即可，具体参考[详细部署教程](https://iamazing.cn/page/how-to-deploy-a-website)。
 
-数据将会保存在宿主机的 `/home/ubuntu/data/message-pusher` 目录（只有一个 SQLite 数据库文件），请确保该目录存在且具有写入权限，或者更改为合适的目录。
+数据将会保存在宿主机的 `/home/ubuntu/data/msgpusher` 目录（只有一个 SQLite 数据库文件），请确保该目录存在且具有写入权限，或者更改为合适的目录。
 
 Nginx 的参考配置：
 ```
@@ -121,20 +99,20 @@ sudo service nginx restart
 ```
 
 ### 手动部署
-1. 从 [GitHub Releases](https://github.com/songquanpeng/message-pusher/releases/latest) 下载可执行文件或者从源码编译：
+1. 从 [GitHub Releases](https://github.com/immoke/msgpusher/releases/latest) 下载可执行文件或者从源码编译：
    ```shell
-   git clone https://github.com/songquanpeng/message-pusher.git
-   cd message-pusher/web
-   npm install
+   git clone https://github.com/immoke/msgpusher.git
+   cd msgpusher/web
+   npm ci
    npm run build
    cd ..
    go mod download
-   go build -ldflags "-s -w" -o message-pusher
+   go build -ldflags "-s -w" -o msgpusher
    ````
 2. 运行：
    ```shell
-   chmod u+x message-pusher
-   ./message-pusher --port 3000 --log-dir ./logs
+   chmod u+x msgpusher
+   ./msgpusher --port 3000 --log-dir ./logs
    ```
 3. 访问 [http://localhost:3000/](http://localhost:3000/) 并登录。初始账号用户名为 `root`，密码为 `123456`。
 
@@ -162,7 +140,7 @@ proxy_send_timeout 300s;
 2. `SESSION_SECRET`：设置之后将使用固定的会话密钥，这样系统重新启动后已登录用户的 cookie 将依旧有效。
     + 例子：`SESSION_SECRET=random_string`
 3. `SQL_DSN`：设置之后将使用指定数据库而非 SQLite。
-    + 例子：`SQL_DSN=root:123456@tcp(localhost:3306)/message-pusher`
+    + 例子：`SQL_DSN=root:123456@tcp(localhost:3306)/msgpusher`
 
 注意：使用 Docker 部署时，请使用 `-e key=value` 设置环境变量。 
 
@@ -469,7 +447,7 @@ namespace Demo
     /// <summary>
     /// 消息推送工具
     /// 
-    /// <para>开源地址：https://github.com/songquanpeng/message-pusher</para>
+    /// <para>开源地址：https://github.com/immoke/msgpusher</para>
     /// <para>支持：Framework、Net3.1、Net5、Net6</para>
     /// <para>引用包：</para>
     /// <para>dotnet add package Newtonsoft.Json -v 13.0.2</para>

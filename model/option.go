@@ -1,7 +1,7 @@
 package model
 
 import (
-	"message-pusher/common"
+	"msgpusher/common"
 	"strconv"
 	"strings"
 )

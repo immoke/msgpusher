@@ -7,7 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"math/rand"
-	"message-pusher/model"
+	"msgpusher/model"
 	"net/http"
 	"net/url"
 	"sort"

@@ -1,8 +1,8 @@
 version: "3"
 
 services:
-  message-pusher:
-    image: justsong/message-pusher
+  msgpusher:
+    image: imoke/msgpusher:latest
     restart: unless-stopped
     ports:
       - 3000:3000

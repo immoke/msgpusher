@@ -1,31 +1,33 @@
-FROM node:20 AS builder
+# syntax=docker/dockerfile:1
+ARG BUILD_STAGE=source
+
+FROM --platform=$BUILDPLATFORM node:22-bookworm-slim AS web
+WORKDIR /web
+COPY web/package*.json ./
+RUN npm ci --no-fund --no-audit
+COPY web/ ./
+ARG VERSION=v0.4.12_imokefix2
+RUN REACT_APP_VERSION="$VERSION" npm run build
+
+FROM golang:1.26-bookworm AS source
 WORKDIR /build
-
-COPY ./web/package.json ./
-RUN corepack enable && yarn install --non-interactive
-
-COPY ./web .
-COPY ./VERSION .
-RUN REACT_APP_VERSION=$(cat VERSION) yarn build
-
-
-FROM golang AS builder2
-ENV GO111MODULE=on \
-    CGO_ENABLED=1 \
-    GOOS=linux
-WORKDIR /build
-COPY . .
-COPY --from=builder /build/build ./web/build
+COPY go.mod go.sum ./
 RUN go mod download
-RUN go build -ldflags "-s -w -X 'message-pusher/common.Version=$(cat VERSION)' -extldflags '-static'" -o message-pusher
+COPY . .
+COPY --from=web /web/build ./web/build
+ARG VERSION=v0.4.12_imokefix2
+RUN CGO_ENABLED=1 go build -trimpath -ldflags "-s -w -X msgpusher/common.Version=$VERSION -extldflags '-static'" -o /msgpusher .
 
-FROM alpine
+# Release builds reuse the native binaries tested on each architecture.
+FROM scratch AS prebuilt
+ARG TARGETARCH
+COPY dist/msgpusher-linux-${TARGETARCH} /msgpusher
+
+FROM ${BUILD_STAGE} AS binary
+FROM alpine:3.23
 ENV PORT=3000
-RUN apk update \
- && apk upgrade \
- && apk add --no-cache ca-certificates tzdata \
- && update-ca-certificates 2>/dev/null || true
-COPY --from=builder2 /build/message-pusher /
+RUN apk add --no-cache ca-certificates tzdata
+COPY --from=binary --chmod=0755 /msgpusher /msgpusher
 EXPOSE 3000
 WORKDIR /data
-ENTRYPOINT ["/message-pusher"]
+ENTRYPOINT ["/msgpusher"]

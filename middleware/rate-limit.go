@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 	"github.com/gin-gonic/gin"
-	"message-pusher/common"
+	"msgpusher/common"
 	"net/http"
 	"time"
 )

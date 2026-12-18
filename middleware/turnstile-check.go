@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"github.com/gin-contrib/sessions"
 	"github.com/gin-gonic/gin"
-	"message-pusher/common"
+	"msgpusher/common"
 	"net/http"
 	"net/url"
 )

@@ -17,10 +17,10 @@ var (
 )
 
 func printHelp() {
-	fmt.Println(fmt.Sprintf("Message Pusher %s - Your all in one message push system.", Version))
+	fmt.Println(fmt.Sprintf("msgpusher %s - Your all in one message push system.", Version))
 	fmt.Println("Copyright (C) 2023 JustSong. All rights reserved.")
-	fmt.Println("GitHub: https://github.com/songquanpeng/message-pusher")
-	fmt.Println("Usage: message-pusher [options]")
+	fmt.Println("GitHub: https://github.com/immoke/msgpusher")
+	fmt.Println("Usage: msgpusher [options]")
 	fmt.Println("Options:")
 	flag.CommandLine.VisitAll(func(f *flag.Flag) {
 		name := fmt.Sprintf("-%s", f.Name)
@@ -30,7 +30,7 @@ func printHelp() {
 	os.Exit(0)
 }
 
-func init() {
+func Init() {
 	flag.Parse()
 
 	if *PrintVersion {

@@ -2,7 +2,7 @@ package model
 
 import (
 	"errors"
-	"message-pusher/common"
+	"msgpusher/common"
 	"strings"
 )
 

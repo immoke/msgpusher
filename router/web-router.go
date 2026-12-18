@@ -4,9 +4,9 @@ import (
 	"embed"
 	"github.com/gin-contrib/static"
 	"github.com/gin-gonic/gin"
-	"message-pusher/common"
-	"message-pusher/controller"
-	"message-pusher/middleware"
+	"msgpusher/common"
+	"msgpusher/controller"
+	"msgpusher/middleware"
 	"net/http"
 )
 

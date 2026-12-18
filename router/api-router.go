@@ -2,8 +2,8 @@ package router
 
 import (
 	"github.com/gin-gonic/gin"
-	"message-pusher/controller"
-	"message-pusher/middleware"
+	"msgpusher/controller"
+	"msgpusher/middleware"
 )
 
 func SetApiRouter(router *gin.Engine) {
@@ -59,7 +59,7 @@ func SetApiRouter(router *gin.Engine) {
 		{
 			messageRoute.GET("/", middleware.UserAuth(), controller.GetUserMessages)
 			messageRoute.GET("/stream", middleware.UserAuth(), middleware.SetSSEHeaders(), controller.GetNewMessages)
-			messageRoute.GET("/search", middleware.UserAuth(), controller.SearchMessages)
+			messageRoute.GET("/search", middleware.UserAuth(), controller.GetUserMessages)
 			messageRoute.GET("/status/:link", controller.GetMessageStatus)
 			messageRoute.POST("/resend/:id", middleware.UserAuth(), controller.ResendMessage)
 			messageRoute.GET("/:id", middleware.UserAuth(), controller.GetMessage)
@@ -70,7 +70,7 @@ func SetApiRouter(router *gin.Engine) {
 		channelRoute.Use(middleware.UserAuth())
 		{
 			channelRoute.GET("/", controller.GetAllChannels)
-			channelRoute.GET("/search", controller.SearchChannels)
+			channelRoute.GET("/search", controller.GetAllChannels)
 			channelRoute.GET("/:id", controller.GetChannel)
 			channelRoute.POST("/", controller.AddChannel)
 			channelRoute.PUT("/", controller.UpdateChannel)
@@ -80,7 +80,7 @@ func SetApiRouter(router *gin.Engine) {
 		webhookRoute.Use(middleware.UserAuth())
 		{
 			webhookRoute.GET("/", controller.GetAllWebhooks)
-			webhookRoute.GET("/search", controller.SearchWebhooks)
+			webhookRoute.GET("/search", controller.GetAllWebhooks)
 			webhookRoute.GET("/:id", controller.GetWebhook)
 			webhookRoute.POST("/", controller.AddWebhook)
 			webhookRoute.PUT("/", controller.UpdateWebhook)

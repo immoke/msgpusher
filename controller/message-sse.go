@@ -3,7 +3,7 @@ package controller
 import (
 	"github.com/gin-gonic/gin"
 	"io"
-	"message-pusher/model"
+	"msgpusher/model"
 	"sync"
 )
 

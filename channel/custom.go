@@ -7,8 +7,8 @@ import (
 	"os"
 	"strings"
 
-	"message-pusher/common"
-	"message-pusher/model"
+	"msgpusher/common"
+	"msgpusher/model"
 )
 
 func SendCustomMessage(message *model.Message, user *model.User, channel_ *model.Channel) error {

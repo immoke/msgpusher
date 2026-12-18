@@ -1,0 +1,12 @@
+.git
+.github
+web/node_modules
+web/build
+web/.env*
+data
+*.db*
+*.log
+*.exe
+.env*
+dist/*
+!dist/msgpusher-linux-*

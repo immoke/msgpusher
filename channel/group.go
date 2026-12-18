@@ -3,7 +3,7 @@ package channel
 import (
 	"errors"
 	"fmt"
-	"message-pusher/model"
+	"msgpusher/model"
 	"strings"
 )
 

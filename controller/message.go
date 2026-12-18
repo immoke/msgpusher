@@ -5,9 +5,9 @@ import (
 	"errors"
 	"fmt"
 	"github.com/gin-gonic/gin"
-	"message-pusher/channel"
-	"message-pusher/common"
-	"message-pusher/model"
+	"msgpusher/channel"
+	"msgpusher/common"
+	"msgpusher/model"
 	"net/http"
 	"strconv"
 	"strings"
@@ -116,7 +116,7 @@ func pushMessageHelper(c *gin.Context, message *model.Message) {
 	if message.Token == "" {
 		message.Token = strings.TrimPrefix(c.Request.Header.Get("Authorization"), "Bearer ")
 	}
-	processMessage(c, message, &user, true)
+	processMessage(c, message, &user, nil)
 }
 
 func authMessage(messageToken string, userToken string, channelToken *string) bool {
@@ -133,7 +133,7 @@ func authMessage(messageToken string, userToken string, channelToken *string) bo
 	return true
 }
 
-func processMessage(c *gin.Context, message *model.Message, user *model.User, needAuth bool) {
+func processMessage(c *gin.Context, message *model.Message, user *model.User, webhook *model.Webhook) {
 	if message.Title == "" {
 		message.Title = common.SystemName
 	}
@@ -151,7 +151,7 @@ func processMessage(c *gin.Context, message *model.Message, user *model.User, ne
 		})
 		return
 	}
-	if needAuth && !authMessage(message.Token, user.Token, channel_.Token) {
+	if webhook == nil && !authMessage(message.Token, user.Token, channel_.Token) {
 		if message.Token == "" {
 			c.JSON(http.StatusUnauthorized, gin.H{
 				"success": false,
@@ -165,7 +165,7 @@ func processMessage(c *gin.Context, message *model.Message, user *model.User, ne
 		})
 		return
 	}
-	if message.RenderMode == "code" {
+	if message.RenderMode == "code" && channel_.Type != model.TypeCorpText {
 		if message.Content != "" {
 			message.Content = fmt.Sprintf("```\n%s\n```", message.Content)
 		}
@@ -177,6 +177,12 @@ func processMessage(c *gin.Context, message *model.Message, user *model.User, ne
 			"message": err.Error(),
 		})
 		return
+	}
+	if webhook != nil {
+		if err := webhook.RecordSent(common.GetTimestamp()); err != nil {
+			// Delivery already succeeded. Don't encourage a duplicate retry.
+			common.SysError(fmt.Sprintf("record last send for webhook %d: %v", webhook.Id, err))
+		}
 	}
 	c.JSON(http.StatusOK, gin.H{
 		"success": true,
@@ -290,25 +296,9 @@ func RenderMessage(c *gin.Context) {
 }
 
 func GetUserMessages(c *gin.Context) {
-	userId := c.GetInt("id")
-	p, _ := strconv.Atoi(c.Query("p"))
-	if p < 0 {
-		p = 0
-	}
-	messages, err := model.GetMessagesByUserId(userId, p*common.ItemsPerPage, common.ItemsPerPage)
-	if err != nil {
-		c.JSON(http.StatusOK, gin.H{
-			"success": false,
-			"message": err.Error(),
-		})
-		return
-	}
-	c.JSON(http.StatusOK, gin.H{
-		"success": true,
-		"message": "",
-		"data":    messages,
-	})
-	return
+	opts := listOptions(c)
+	items, total, err := model.ListMessages(c.GetInt("id"), opts)
+	listResponse(c, items, total, err)
 }
 
 func GetMessage(c *gin.Context) {
@@ -344,24 +334,6 @@ func GetMessageStatus(c *gin.Context) {
 		"success": true,
 		"message": "",
 		"status":  status,
-	})
-	return
-}
-
-func SearchMessages(c *gin.Context) {
-	keyword := c.Query("keyword")
-	messages, err := model.SearchMessages(keyword)
-	if err != nil {
-		c.JSON(http.StatusOK, gin.H{
-			"success": false,
-			"message": err.Error(),
-		})
-		return
-	}
-	c.JSON(http.StatusOK, gin.H{
-		"success": true,
-		"message": "",
-		"data":    messages,
 	})
 	return
 }

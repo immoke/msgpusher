@@ -54,10 +54,10 @@ const Home = () => {
                       <p>
                         源码：
                         <a
-                          href='https://github.com/songquanpeng/message-pusher'
+                          href='https://github.com/immoke/msgpusher'
                           target='_blank'
                         >
-                          https://github.com/songquanpeng/message-pusher
+                          https://github.com/immoke/msgpusher
                         </a>
                       </p>
                       <p>启动时间：{getStartTimeString()}</p>
