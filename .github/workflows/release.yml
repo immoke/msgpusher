@@ -42,12 +42,8 @@ jobs:
             binary: msgpusher-linux-amd64
           - runner: ubuntu-24.04-arm
             binary: msgpusher-linux-arm64
-          - runner: windows-latest
-            binary: msgpusher.exe
-          - runner: macos-latest
-            binary: msgpusher-macos
     runs-on: ${{ matrix.runner }}
-    steps:
+    steps: &native-build
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
         with:
@@ -74,17 +70,28 @@ jobs:
           path: ${{ matrix.binary }}
           if-no-files-found: error
 
-  publish:
+  desktop:
+    needs: frontend
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-latest
+            binary: msgpusher.exe
+          - runner: macos-15
+            binary: msgpusher-macos
+    runs-on: ${{ matrix.runner }}
+    steps: *native-build
+
+  docker:
     if: startsWith(github.ref, 'refs/tags/v')
     needs: build
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          pattern: msgpusher*
+          pattern: msgpusher-linux-*
           merge-multiple: true
           path: dist
       - uses: docker/setup-qemu-action@v3
@@ -107,6 +114,19 @@ jobs:
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}
             org.opencontainers.image.version=${{ github.ref_name }}
+
+  release:
+    needs: [desktop, docker]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: msgpusher*
+          merge-multiple: true
+          path: dist
       - name: Publish GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
